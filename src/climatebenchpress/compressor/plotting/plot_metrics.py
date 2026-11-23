@@ -63,18 +63,12 @@ _COMPRESSOR2LEGEND_NAME = [
 ]
 
 _COMPRESSOR_ORDER = [
-    "BitRound",
-    "Safeguarded(BitRound)",
+    "BitRound + Zstd",
+    "BitRound + PCO",
     "ZFP",
-    "Safeguarded(ZFP)",
-    "SZ3[v3.2]",
-    "Safeguarded(SZ3[v3.2])",
+    "SZ3",
     "SPERR",
-    "Safeguarded(SPERR)",
     "EBCC",
-    "Safeguarded(EBCC)",
-    "Safeguarded(0)",
-    "Safeguarded(0, dSSIM)",
 ]
 
 DISTORTION2LEGEND_NAME = {
@@ -133,7 +127,7 @@ def plot_metrics(
     df = pd.read_csv(metrics_path / "all_results.csv")
 
     # Filter out excluded datasets and compressors
-    # bitround jpeg2000-conservative-abs stochround-conservative-abs stochround-pco-conservative-abs zfp-conservative-abs bitround-conservative-rel stochround-pco stochround zfp jpeg2000 sz3-abs sz3-abs-conservative-abs ebcc-abs ebcc-abs-conservative-abs rp rp-conservative-abs rp-10.0 rp-10.0-conservative-abs rp-100.0 rp-100.0-conservative-abs rp-2.0 rp-2.0-conservative-abs rp-5.0 rp-5.0-conservative-abs rp-50.0 rp-50.0-conservative-abs rp-dct rp-dct-conservative-abs rp-dct-10.0 rp-dct-10.0-conservative-abs rp-dct-100.0 rp-dct-100.0-conservative-abs rp-dct-2.0 rp-dct-2.0-conservative-abs rp-dct-5.0 rp-dct-5.0-conservative-abs rp-dct-50.0 rp-dct-50.0-conservative-abs safeguarded-rp safeguarded-rp-dct
+    # jpeg2000-conservative-abs stochround-conservative-abs stochround-pco-conservative-abs zfp-conservative-abs stochround-pco stochround zfp jpeg2000 rp rp-conservative-abs rp-10.0 rp-10.0-conservative-abs rp-100.0 rp-100.0-conservative-abs rp-2.0 rp-2.0-conservative-abs rp-5.0 rp-5.0-conservative-abs rp-50.0 rp-50.0-conservative-abs rp-dct rp-dct-conservative-abs rp-dct-10.0 rp-dct-10.0-conservative-abs rp-dct-100.0 rp-dct-100.0-conservative-abs rp-dct-2.0 rp-dct-2.0-conservative-abs rp-dct-5.0 rp-dct-5.0-conservative-abs rp-dct-50.0 rp-dct-50.0-conservative-abs safeguarded-rp safeguarded-rp-dct sz3 ebcc safeguarded-bitround-pco safeguarded-ebcc safeguarded-sperr safeguarded-sz3 safeguarded-zero safeguarded-zero-dssim safeguarded-zfp-round
     df = df[~df["Compressor"].isin(exclude_compressor)]
     df = df[~df["Dataset"].isin(exclude_dataset)]
     is_tiny = df["Dataset"].str.endswith("-tiny")
