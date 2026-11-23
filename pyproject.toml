@@ -39,6 +39,7 @@ dependencies = [
     "typed-classproperties~=1.1.0",
     "xarray>=2024.11.0,<2025.4",
     "zarr~=2.18.0",
+    "typing-extensions==4.16.0",
 ]
 
 [dependency-groups]
