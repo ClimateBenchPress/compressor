@@ -28,7 +28,7 @@ _COMPRESSOR2LINEINFO = [
     ("safeguarded-zero-dssim", ("#9467BD", "--", "*")),
     ("safeguarded-zero", ("#9467BD", ":", "H")),
     ("safeguarded-bitround-pco", ("#0077BB", ":", "P")),
-    ("ebcc", ("#AA4444", "-", "8")),
+    ("ebcc", ("#AA4444", "-", ">")),
     ("safeguarded-ebcc", ("#AA4444", ":", "8")),
 ]
 
@@ -69,6 +69,10 @@ _COMPRESSOR_ORDER = [
     "SZ3",
     "SPERR",
     "EBCC",
+    # not included
+    "JPEG2000",
+    "StochRound + Zstd",
+    "StochRound + PCO",
 ]
 
 DISTORTION2LEGEND_NAME = {
@@ -127,7 +131,7 @@ def plot_metrics(
     df = pd.read_csv(metrics_path / "all_results.csv")
 
     # Filter out excluded datasets and compressors
-    # jpeg2000-conservative-abs stochround-conservative-abs stochround-pco-conservative-abs zfp-conservative-abs stochround-pco stochround zfp jpeg2000 rp rp-conservative-abs rp-10.0 rp-10.0-conservative-abs rp-100.0 rp-100.0-conservative-abs rp-2.0 rp-2.0-conservative-abs rp-5.0 rp-5.0-conservative-abs rp-50.0 rp-50.0-conservative-abs rp-dct rp-dct-conservative-abs rp-dct-10.0 rp-dct-10.0-conservative-abs rp-dct-100.0 rp-dct-100.0-conservative-abs rp-dct-2.0 rp-dct-2.0-conservative-abs rp-dct-5.0 rp-dct-5.0-conservative-abs rp-dct-50.0 rp-dct-50.0-conservative-abs safeguarded-rp safeguarded-rp-dct sz3 ebcc safeguarded-bitround-pco safeguarded-ebcc safeguarded-sperr safeguarded-sz3 safeguarded-zero safeguarded-zero-dssim safeguarded-zfp-round
+    # rp rp-conservative-abs rp-10.0 rp-10.0-conservative-abs rp-100.0 rp-100.0-conservative-abs rp-2.0 rp-2.0-conservative-abs rp-5.0 rp-5.0-conservative-abs rp-50.0 rp-50.0-conservative-abs rp-dct rp-dct-conservative-abs rp-dct-10.0 rp-dct-10.0-conservative-abs rp-dct-100.0 rp-dct-100.0-conservative-abs rp-dct-2.0 rp-dct-2.0-conservative-abs rp-dct-5.0 rp-dct-5.0-conservative-abs rp-dct-50.0 rp-dct-50.0-conservative-abs safeguarded-rp safeguarded-rp-dct safeguarded-bitround-pco safeguarded-ebcc safeguarded-sperr safeguarded-sz3 safeguarded-zero safeguarded-zero-dssim safeguarded-zfp-round
     df = df[~df["Compressor"].isin(exclude_compressor)]
     df = df[~df["Dataset"].isin(exclude_dataset)]
     is_tiny = df["Dataset"].str.endswith("-tiny")
@@ -147,9 +151,9 @@ def plot_metrics(
 
     df = _rename_compressors(df)
     normalized_df, normalized_mean_std = _normalize(df)
-    _plot_bound_violations(
-        normalized_df, bound_names, plots_path / "bound_violations.pdf"
-    )
+    # _plot_bound_violations(
+    #     normalized_df, bound_names, plots_path / "bound_violations.pdf"
+    # )
     _plot_throughput(df, plots_path / "throughput.pdf")
     _plot_instruction_count(df, plots_path / "instruction_count.pdf")
 
@@ -453,6 +457,12 @@ def _plot_aggregated_rd_curve(
     if exclude_vars:
         # Exclude variables that are not relevant for the distortion metric.
         normalized_df = normalized_df[~normalized_df["Variable"].isin(exclude_vars)]
+
+    normalized_df = normalized_df[
+        normalized_df["Compressor"].isin(
+            ["bitround", "bitround-pco", "zfp-round", "sz3-abs", "sperr", "ebcc-abs"]
+        )
+    ]
 
     compressors = sorted(
         normalized_df["Compressor"].unique(),
